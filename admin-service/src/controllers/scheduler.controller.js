@@ -9,10 +9,10 @@ export const createShcedule = catchAsync(async (req, res, next) => {
     throw new BadRequestError("Train number and depature date required");
   }
 
-  const schedule = await schedulerService.createSchedule(
-   { trainNumber,
-    depatureDate}
-  );
+  const schedule = await schedulerService.createSchedule({
+    trainNumber,
+    depatureDate,
+  });
 
   res.status(201).json({
     sucess: true,

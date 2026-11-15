@@ -47,7 +47,10 @@ export const createRoute = catchAsync(async (req, res) => {
     throw new BadRequestError("Source and destination required");
   }
 
-  const routes = await trainService.createRoutes({ trainNumber, routes:stations });
+  const routes = await trainService.createRoutes({
+    trainNumber,
+    routes: stations,
+  });
 
   res.status(201).json({
     success: "true",
