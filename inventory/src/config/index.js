@@ -10,6 +10,7 @@ const config = {
   DATABASE_URL: process.env.DATABASE_URL,
   KAFKA_CLIENT_ID: process.env.KAFKA_CLIENT_ID,
   KAFKA_BROKER: process.env.KAFKA_BROKER,
+  LOCK_TTL_SECONDS: process.env.LOCK_TTL_SECONDS,
 };
 
 export default config;
