@@ -10,6 +10,7 @@ import {
   ConflictError,
   NotFoundError,
 } from "../utils/error.js";
+import inventoryClient from "./inventoryClient.js";
 
 const generateCreateBookingIdempotencyKey = (idempotencyKey) =>
   `booking-${idempotencyKey}`;
@@ -47,7 +48,7 @@ export const createBooking = async (data) => {
   if (
     !scheduleId ||
     !seatIds ||
-    Array.isArray(seatIds) ||
+    !Array.isArray(seatIds) ||
     seatIds.length === 0
   ) {
     throw new BadRequestError("Invalid or missing scheduleId or seatIds");
@@ -68,17 +69,17 @@ export const createBooking = async (data) => {
   }
   const bookingIdempotencyKey =
     generateCreateBookingIdempotencyKey(idempotencyKey);
-  const cache = checkBookingIdempotency(bookingIdempotencyKey);
+  const cache = await checkBookingIdempotency(bookingIdempotencyKey);
 
   if (cache) {
     return cache;
   }
   let booking;
+  let lockVal;
   const sortedSeats = seatIds.toSorted();
 
   try {
-    const availability =
-      await inventoryClinet.checkSeatAvailability(scheduleId);
+    const availability = await inventoryClient.getAvailability(scheduleId);
 
     if (availability.status !== "ACTIVE") {
       throw new BadRequestError(
@@ -91,7 +92,7 @@ export const createBooking = async (data) => {
         `Schedule ${scheduleId} has already departed on ${depatureDate}`,
       );
     }
-    const seatData = await inventoryClinet.getSeatDetails(scheduleId, {
+    const seatData = await inventoryClient.getSeatAvailability(scheduleId, {
       fromSeq,
       toSeq,
     });
@@ -99,8 +100,7 @@ export const createBooking = async (data) => {
     const seatMap = new Map(seatData.seats.map((seat) => [seat.seatId, seat]));
 
     const bookingSeats = [];
-    const totalAmount = 0;
-    let lockVal;
+    let totalAmount = 0;
 
     for (const seatId of seatIds) {
       const seat = seatMap.get(seatId);
@@ -111,7 +111,7 @@ export const createBooking = async (data) => {
       }
 
       const isAvailable =
-        fromSeq && toSeq && !seat.segmentStatus
+        fromSeq && toSeq && seat.segmentStatus
           ? seat.segmentStatus === "AVAILABLE"
           : seat.status === "AVAILABLE";
 
@@ -224,7 +224,7 @@ export const createBooking = async (data) => {
       },
     };
 
-    await saveIdempotency(`booking:${idempotencyKey}`, response);
+    await saveIdempotency(bookingIdempotencyKey, response);
     return response;
   } catch (error) {
     logger.error(

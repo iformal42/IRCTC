@@ -17,7 +17,6 @@ const searchServiceProxy = createproxy(
   config.SERVCIES.SEARCH_SERVICE_NAME,
   config.SERVCIES.SEARCH_SERVICE_URL,
 );
-// TODO: to create rate limiter middleware
 router.post("/users/auth/login", windowRateLimit(5, 20), userServiceProxy);
 router.get(
   "/users/user/profile",
