@@ -56,17 +56,6 @@ class InventoryProducer {
       },
     );
   }
-
-  async publishSeatAvailabiltyUpdated(data) {
-    return this.sendMessage(
-      KAFKA_TOPICS.SEAT_AVAILABILITY_UPDATED,
-      `inventory-${data.scheduleId}-${data.trainId}`,
-      {
-        data,
-        timestamp: new Date().toISOString(),
-      },
-    );
-  }
 }
 
 const inventoryProducer = new InventoryProducer();

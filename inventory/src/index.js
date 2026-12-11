@@ -8,7 +8,8 @@ import reqLogger from "./middlewares/req.middleware.js";
 import logger from "./config/logger.js";
 import { notFoundMiddleware } from "./middlewares/notFound.middleware.js";
 import inventoryCosumer from "./kafka/consumer/inventory.consumer.js";
-import inventoryProducer from "./kafka/producer/inventory.producer.js";
+
+import inventyrouter from "./routes/inventory.routes.js";
 
 const app = express();
 
@@ -26,6 +27,8 @@ app.get("/health", (req, res, next) => {
     message: "ok",
   });
 });
+
+app.use(inventyrouter);
 
 app.use(notFoundMiddleware);
 app.use(errorHandler);
