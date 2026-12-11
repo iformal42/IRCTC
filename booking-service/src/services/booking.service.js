@@ -11,6 +11,7 @@ import {
   NotFoundError,
 } from "../utils/error.js";
 import inventoryClient from "./inventoryClient.js";
+import { saga } from "./saga.service.js";
 
 const generateCreateBookingIdempotencyKey = (idempotencyKey) =>
   `booking-${idempotencyKey}`;
@@ -192,7 +193,7 @@ export const createBooking = async (data) => {
       fromSeq,
       toSeq,
     });
-
+    //TODO to create executeCreatePayment
     const paymentOrder = await saga.executeCreatePayment(booking);
 
     booking = await prisma.booking.findUnique({
@@ -232,7 +233,7 @@ export const createBooking = async (data) => {
     );
 
     if (booking) {
-      await saga.compensateAll(booking.id, sortedSeats);
+      await saga.compensateAll(booking, sortedSeats);
       await prisma.booking.update({
         where: { id: booking.id },
         data: {

@@ -17,6 +17,7 @@ const config = {
   ),
   LOCK_TTL_SECONDS: Number(process.env.LOCK_TTL_SECONDS),
   INVENTORY_SERVICE_URL: process.env.INVENTORY_SERVICE_URL,
+  INTERNAL_SERVICE_KEY: process.env.INTERNAL_SERVICE_KEY,
 };
 
 export default config;
